@@ -4,7 +4,33 @@ import 'dotenv/config';
 /**
  * Send email to a participant with their Secret Santa assignment
  */
-export async function sendSecretSantaEmail(giver, receiver) {
+export async function sendSecretSantaEmail(giver, receiver, exchangeInfo = {}) {
+  const { groupName, exchangeDate, exchangeTime, budget } = exchangeInfo;
+  
+  // Format date and time
+  let formattedDateTime = '';
+  if (exchangeDate) {
+    const date = new Date(exchangeDate + 'T00:00:00');
+    const formattedDate = date.toLocaleDateString('en-US', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    if (exchangeTime) {
+      const [hours, minutes] = exchangeTime.split(':');
+      const timeDate = new Date(date);
+      timeDate.setHours(parseInt(hours), parseInt(minutes));
+      const formattedTime = timeDate.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      });
+      formattedDateTime = `${formattedDate} at ${formattedTime}`;
+    } else {
+      formattedDateTime = formattedDate;
+    }
+  }
   const mailOptions = {
     from: process.env.SMTP_USER || 'secret-santa@example.com',
     to: giver.email,
@@ -23,7 +49,7 @@ export async function sendSecretSantaEmail(giver, receiver) {
           <div style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); padding: 50px 30px; text-align: center;">
             <div style="font-size: 48px; margin-bottom: 16px; line-height: 1;">🎄</div>
             <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">
-              Secret Santa
+              ${groupName ? groupName : 'Secret Santa'}
             </h1>
             <p style="color: #dcfce7; margin: 12px 0 0 0; font-size: 16px; font-weight: 500;">
               The Magic Has Begun! ✨
@@ -53,18 +79,34 @@ export async function sendSecretSantaEmail(giver, receiver) {
                 <h2 style="color: #1f2937; margin: 0 0 12px 0; font-size: 24px; font-weight: 700;">
                   ${receiver.name}
                 </h2>
-                ${receiver.hobbies ? `
-                <div style="background: #fef3c7; padding: 16px; border-radius: 8px; margin-top: 16px; border-left: 3px solid #f59e0b;">
+                ${receiver.wishlist ? `
+                <div style="background: #fef3c7; padding: 16px; border-radius: 8px; margin-top: 16px; border-left: 3px solid #f59e0b; text-align: left;">
                   <p style="font-size: 13px; color: #78350f; margin: 0 0 6px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
-                    💡 Hobbies & Interests
+                    🎁 Wish List
                   </p>
                   <p style="font-size: 15px; color: #92400e; margin: 0; line-height: 1.5;">
-                    ${receiver.hobbies}
+                    ${receiver.wishlist}
                   </p>
                 </div>
                 ` : ''}
               </div>
             </div>
+
+            <!-- Exchange Info -->
+            ${formattedDateTime || budget ? `
+            <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 16px; border-radius: 8px; margin: 32px 0; text-align: left;">
+              ${formattedDateTime ? `
+              <p style="font-size: 15px; color: #1e40af; margin: 0 0 ${budget ? '8px' : '0'} 0; font-weight: 600;">
+                📅 Gift Exchange: ${formattedDateTime}
+              </p>
+              ` : ''}
+              ${budget ? `
+              <p style="font-size: 15px; color: #1e40af; margin: 0; font-weight: 600;">
+                💰 Budget: ${budget}
+              </p>
+              ` : ''}
+            </div>
+            ` : ''}
 
             <!-- Secret Reminder -->
             <div style="background: #fef2f2; border-left: 4px solid #dc2626; padding: 20px; border-radius: 8px; margin: 32px 0;">
@@ -106,6 +148,9 @@ Let the holiday magic begin! ✨
 🎁 YOUR SECRET SANTA ASSIGNMENT:
 
 ${receiver.name}
+${budget ? `💰 Budget: ${budget}` : ''}
+${receiver.wishlist ? `\n🎁 Wish List:\n${receiver.wishlist}` : ''}
+${formattedDateTime ? `\n📅 Gift Exchange: ${formattedDateTime}` : ''}
 
 🔒 Keep it secret! Don't reveal your assignment to anyone. The surprise is what makes it special!
 

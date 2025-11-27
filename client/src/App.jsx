@@ -7,7 +7,11 @@ function App() {
   const [participants, setParticipants] = useState([]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [hobbies, setHobbies] = useState('');
+  const [wishlist, setWishlist] = useState('');
+  const [groupName, setGroupName] = useState('');
+  const [exchangeDate, setExchangeDate] = useState('');
+  const [exchangeTime, setExchangeTime] = useState('');
+  const [budget, setBudget] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -51,11 +55,11 @@ function App() {
     setParticipants([...participants, { 
       name: name.trim(), 
       email: trimmedEmail,
-      hobbies: hobbies.trim() || null
+      wishlist: wishlist.trim() || null
     }]);
     setName('');
     setEmail('');
-    setHobbies('');
+    setWishlist('');
     setError(null);
     setEmailError('');
   };
@@ -70,6 +74,18 @@ function App() {
     if (participants.length < 2) {
       setError('You need at least 2 participants for Secret Santa');
       return;
+    }
+
+    // Validate exchange date is in the future
+    if (exchangeDate) {
+      const selectedDate = new Date(exchangeDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Reset time to compare dates only
+      
+      if (selectedDate < today) {
+        setError('Exchange date must be in the future');
+        return;
+      }
     }
 
     if (enablePreview) {
@@ -92,7 +108,13 @@ function App() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ participants }),
+        body: JSON.stringify({ 
+          participants,
+          groupName: groupName.trim() || null,
+          exchangeDate: exchangeDate || null,
+          exchangeTime: exchangeTime || null,
+          budget: budget.trim() || null
+        }),
       });
 
       const data = await response.json();
@@ -101,7 +123,10 @@ function App() {
         throw new Error(data.error || 'Failed to generate preview');
       }
 
-      setPreviewAssignments(data.assignments);
+      setPreviewAssignments({
+        assignments: data.assignments,
+        budget: data.budget
+      });
       setShowPreview(true);
     } catch (err) {
       setError(err.message || 'An error occurred. Please try again.');
@@ -123,7 +148,11 @@ function App() {
         },
         body: JSON.stringify({ 
           participants,
-          assignments: usePreviewAssignments ? previewAssignments : undefined // Send preview assignments if available
+          assignments: usePreviewAssignments && previewAssignments ? previewAssignments.assignments : undefined, // Send preview assignments if available
+          groupName: groupName.trim() || null,
+          exchangeDate: exchangeDate || null,
+          exchangeTime: exchangeTime || null,
+          budget: budget.trim() || null
         }),
       });
 
@@ -156,7 +185,11 @@ function App() {
     setEmailError('');
     setName('');
     setEmail('');
-    setHobbies('');
+    setWishlist('');
+    setBudget('');
+    setGroupName('');
+    setExchangeDate('');
+    setExchangeTime('');
   };
 
   return (
@@ -170,6 +203,56 @@ function App() {
         {!result ? (
           <div className="main-content">
             <div className="form-section">
+              <div className="exchange-settings">
+                <h3>Exchange Settings</h3>
+                <div className="settings-group">
+                  <input
+                    type="text"
+                    placeholder="Group Name (optional) - e.g., Family 2024, Work Team"
+                    value={groupName}
+                    onChange={(e) => setGroupName(e.target.value)}
+                    className="input input-group-name"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Budget (optional) - e.g., $20-30, $50"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    className="input input-budget"
+                  />
+                  <div className="date-time-group">
+                    <input
+                      type="date"
+                      placeholder="Exchange Date"
+                      value={exchangeDate}
+                      min={new Date().toISOString().split('T')[0]}
+                      onChange={(e) => {
+                        const selectedDate = e.target.value;
+                        if (selectedDate) {
+                          const date = new Date(selectedDate);
+                          const today = new Date();
+                          today.setHours(0, 0, 0, 0);
+                          
+                          if (date < today) {
+                            setError('Exchange date must be in the future');
+                          } else {
+                            setError(null);
+                          }
+                        }
+                        setExchangeDate(selectedDate);
+                      }}
+                      className="input input-date"
+                    />
+                    <input
+                      type="time"
+                      placeholder="Exchange Time"
+                      value={exchangeTime}
+                      onChange={(e) => setExchangeTime(e.target.value)}
+                      className="input input-time"
+                    />
+                  </div>
+                </div>
+              </div>
               <h2>Add Participants</h2>
               <form onSubmit={addParticipant} className="participant-form">
                 <div className="form-group">
@@ -220,18 +303,18 @@ function App() {
                     className={`input ${emailError ? 'input-error' : ''}`}
                   />
                 </div>
-                <div className="form-group-hobbies">
+                <div className="form-group-extra">
                   <textarea
-                    placeholder="Hobbies/Interests (optional) - e.g., Reading, Gaming, Coffee, Travel"
-                    value={hobbies}
-                    onChange={(e) => setHobbies(e.target.value)}
-                    className="input input-hobbies"
+                    placeholder="Wish List (optional) - Gift ideas, preferences, etc."
+                    value={wishlist}
+                    onChange={(e) => setWishlist(e.target.value)}
+                    className="input input-wishlist"
                     rows="3"
                   />
+                  <button type="submit" className="btn btn-add btn-add-stretch">
+                    Add Participant
+                  </button>
                 </div>
-                <button type="submit" className="btn btn-add">
-                  Add
-                </button>
               </form>
 
               {error && <div className="error-message">{error}</div>}
@@ -247,9 +330,9 @@ function App() {
                           <div>
                             <strong>{participant.name}</strong> - {participant.email}
                           </div>
-                          {participant.hobbies && (
-                            <div className="participant-hobbies">
-                              <span className="hobbies-label">Interests:</span> {participant.hobbies}
+                          {participant.wishlist && (
+                            <div className="participant-wishlist">
+                              <span className="wishlist-label">Wish List:</span> {participant.wishlist}
                             </div>
                           )}
                         </div>
@@ -333,8 +416,13 @@ function App() {
                 <p style={{ marginBottom: '20px', color: '#6b7280' }}>
                   Review the assignments below. Click "Confirm & Send Emails" to finalize and send notifications to all participants.
                 </p>
+                {previewAssignments.budget && (
+                  <div className="preview-budget-info">
+                    <strong>💰 Budget:</strong> {previewAssignments.budget}
+                  </div>
+                )}
                 <div className="preview-assignments">
-                  {previewAssignments.map((assignment, index) => (
+                  {previewAssignments.assignments.map((assignment, index) => (
                     <div key={index} className="preview-assignment-item">
                       <div className="preview-giver">
                         <span className="preview-label">Giver:</span>
@@ -346,9 +434,9 @@ function App() {
                         <span className="preview-label">Receives:</span>
                         <strong>{assignment.receiver}</strong>
                         <span className="preview-email">{assignment.receiverEmail}</span>
-                        {assignment.receiverHobbies && (
-                          <div className="preview-hobbies">
-                            <span className="preview-hobbies-label">Interests:</span> {assignment.receiverHobbies}
+                        {assignment.receiverWishlist && (
+                          <div className="preview-wishlist">
+                            <span className="preview-wishlist-label">Wish List:</span> {assignment.receiverWishlist}
                           </div>
                         )}
                       </div>

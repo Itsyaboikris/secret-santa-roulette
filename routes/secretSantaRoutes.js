@@ -11,7 +11,7 @@ const router = express.Router();
  */
 router.post('/secret-santa', async (req, res) => {
   try {
-    const { participants, assignments: providedAssignments } = req.body;
+    const { participants, assignments: providedAssignments, groupName, exchangeDate, exchangeTime, budget } = req.body;
 
     // Validate input
     const validation = validateParticipants(participants);
@@ -44,7 +44,11 @@ router.post('/secret-santa', async (req, res) => {
     // Send emails to all participants
     const emailResults = [];
     for (const assignment of assignments) {
-      const result = await sendSecretSantaEmail(assignment.giver, assignment.receiver);
+      const result = await sendSecretSantaEmail(
+        assignment.giver, 
+        assignment.receiver,
+        { groupName, exchangeDate, exchangeTime, budget }
+      );
       emailResults.push({
         giver: assignment.giver.email,
         success: result.success,
@@ -81,7 +85,7 @@ router.post('/secret-santa', async (req, res) => {
  */
 router.post('/secret-santa/preview', (req, res) => {
   try {
-    const { participants } = req.body;
+    const { participants, groupName, exchangeDate, exchangeTime, budget } = req.body;
 
     // Validate input
     const validation = validateParticipants(participants);
@@ -100,8 +104,9 @@ router.post('/secret-santa/preview', (req, res) => {
         giverEmail: a.giver.email,
         receiver: a.receiver.name,
         receiverEmail: a.receiver.email,
-        receiverHobbies: a.receiver.hobbies || null,
+        receiverWishlist: a.receiver.wishlist || null,
       })),
+      budget: budget || null,
     });
   } catch (error) {
     console.error('Error generating preview:', error);

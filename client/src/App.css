@@ -101,14 +101,65 @@ header h1 {
     margin-bottom: 2.5rem;
 }
 
+.exchange-settings {
+    background: #f9fafb;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border: 1px solid #e5e7eb;
+}
+
+.exchange-settings h3 {
+    color: #1f2937;
+    margin: 0 0 1rem 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.input-group-name {
+    width: 100%;
+}
+
+.date-time-group {
+    display: flex;
+    gap: 1rem;
+}
+
+.input-date,
+.input-time {
+    flex: 1;
+}
+
 .form-group {
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
 }
 
-.form-group-hobbies {
+.form-group-extra {
     margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.input-wishlist {
+    width: 100%;
+    resize: vertical;
+    min-height: 80px;
+}
+
+.btn-add-stretch {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    font-size: 1.05rem;
 }
 
 .input {
@@ -330,13 +381,14 @@ header h1 {
     font-size: 1.05rem;
 }
 
-.participant-hobbies {
+.participant-wishlist {
     font-size: 0.9rem;
     color: #6b7280;
     font-style: italic;
+    margin-top: 4px;
 }
 
-.hobbies-label {
+.wishlist-label {
     color: #9ca3af;
     font-weight: 600;
     font-style: normal;
@@ -640,7 +692,17 @@ header h1 {
     color: #6b7280;
 }
 
-.preview-hobbies {
+.preview-budget-info {
+    background: #dbeafe;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 3px solid #3b82f6;
+    color: #1e40af;
+    font-size: 15px;
+}
+
+.preview-wishlist {
     margin-top: 8px;
     padding: 8px 12px;
     background: #fef3c7;
@@ -650,7 +712,7 @@ header h1 {
     line-height: 1.4;
 }
 
-.preview-hobbies-label {
+.preview-wishlist-label {
     font-weight: 600;
     color: #78350f;
 }

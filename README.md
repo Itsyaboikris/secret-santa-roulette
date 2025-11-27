@@ -2,6 +2,8 @@
 
 A full-stack application for managing Secret Santa gift exchanges. Features a modern React frontend and Node.js API backend that randomizes participants and sends email notifications to each person with their Secret Santa assignment.
 
+![Secret Santa Roulette Screenshot](./screenshots/screenshot_1.png)
+
 ## Features
 
 - ✅ Modern React + Vite frontend with beautiful UI
