@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: secret-santa-mailhog
+    platform: linux/amd64  # Works on both AMD64 and ARM64 (Apple Silicon)
+    ports:
+      - "1025:1025"  # SMTP port
+      - "8025:8025"  # Web UI port
+    networks:
+      - secret-santa-network
+
+networks:
+  secret-santa-network:
+    driver: bridge
+

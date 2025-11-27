@@ -50,12 +50,19 @@ export async function sendSecretSantaEmail(giver, receiver) {
                 Your Secret Santa Assignment
               </p>
               <div style="background: #ffffff; padding: 24px; border-radius: 8px; margin: 20px 0;">
-                <h2 style="color: #1f2937; margin: 0 0 8px 0; font-size: 24px; font-weight: 700;">
+                <h2 style="color: #1f2937; margin: 0 0 12px 0; font-size: 24px; font-weight: 700;">
                   ${receiver.name}
                 </h2>
-                <p style="color: #6b7280; margin: 0; font-size: 15px;">
-                  ${receiver.email}
-                </p>
+                ${receiver.hobbies ? `
+                <div style="background: #fef3c7; padding: 16px; border-radius: 8px; margin-top: 16px; border-left: 3px solid #f59e0b;">
+                  <p style="font-size: 13px; color: #78350f; margin: 0 0 6px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+                    💡 Hobbies & Interests
+                  </p>
+                  <p style="font-size: 15px; color: #92400e; margin: 0; line-height: 1.5;">
+                    ${receiver.hobbies}
+                  </p>
+                </div>
+                ` : ''}
               </div>
             </div>
 
@@ -99,7 +106,6 @@ Let the holiday magic begin! ✨
 🎁 YOUR SECRET SANTA ASSIGNMENT:
 
 ${receiver.name}
-${receiver.email}
 
 🔒 Keep it secret! Don't reveal your assignment to anyone. The surprise is what makes it special!
 

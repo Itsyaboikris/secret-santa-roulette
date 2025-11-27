@@ -100,6 +100,7 @@ router.post('/secret-santa/preview', (req, res) => {
         giverEmail: a.giver.email,
         receiver: a.receiver.name,
         receiverEmail: a.receiver.email,
+        receiverHobbies: a.receiver.hobbies || null,
       })),
     });
   } catch (error) {

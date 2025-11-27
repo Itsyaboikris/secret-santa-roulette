@@ -7,6 +7,7 @@ function App() {
   const [participants, setParticipants] = useState([]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [hobbies, setHobbies] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -47,9 +48,14 @@ function App() {
       return;
     }
 
-    setParticipants([...participants, { name: name.trim(), email: trimmedEmail }]);
+    setParticipants([...participants, { 
+      name: name.trim(), 
+      email: trimmedEmail,
+      hobbies: hobbies.trim() || null
+    }]);
     setName('');
     setEmail('');
+    setHobbies('');
     setError(null);
     setEmailError('');
   };
@@ -148,6 +154,9 @@ function App() {
     setResult(null);
     setError(null);
     setEmailError('');
+    setName('');
+    setEmail('');
+    setHobbies('');
   };
 
   return (
@@ -210,10 +219,19 @@ function App() {
                     }}
                     className={`input ${emailError ? 'input-error' : ''}`}
                   />
-                  <button type="submit" className="btn btn-add">
-                    Add
-                  </button>
                 </div>
+                <div className="form-group-hobbies">
+                  <textarea
+                    placeholder="Hobbies/Interests (optional) - e.g., Reading, Gaming, Coffee, Travel"
+                    value={hobbies}
+                    onChange={(e) => setHobbies(e.target.value)}
+                    className="input input-hobbies"
+                    rows="3"
+                  />
+                </div>
+                <button type="submit" className="btn btn-add">
+                  Add
+                </button>
               </form>
 
               {error && <div className="error-message">{error}</div>}
@@ -225,9 +243,16 @@ function App() {
                   <ul>
                     {participants.map((participant, index) => (
                       <li key={index} className="participant-item">
-                        <span>
-                          <strong>{participant.name}</strong> - {participant.email}
-                        </span>
+                        <div className="participant-info">
+                          <div>
+                            <strong>{participant.name}</strong> - {participant.email}
+                          </div>
+                          {participant.hobbies && (
+                            <div className="participant-hobbies">
+                              <span className="hobbies-label">Interests:</span> {participant.hobbies}
+                            </div>
+                          )}
+                        </div>
                         <button
                           onClick={() => removeParticipant(index)}
                           className="btn-remove"
@@ -321,6 +346,11 @@ function App() {
                         <span className="preview-label">Receives:</span>
                         <strong>{assignment.receiver}</strong>
                         <span className="preview-email">{assignment.receiverEmail}</span>
+                        {assignment.receiverHobbies && (
+                          <div className="preview-hobbies">
+                            <span className="preview-hobbies-label">Interests:</span> {assignment.receiverHobbies}
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
